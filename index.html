@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laporan PKL - PT PLN (Persero) UP3 Malang ULP Batu | Ken Arya Verisqo Lingga</title>
+<style>
+  :root {
+    --bg-forest-dark: #0f291e;
+    --bg-forest-mid: #163d2d;
+    --bg-forest-light: #1e4d3a;
+    --bg-cream: #f4f7f2;
+    --bg-card: #ffffff;
+    --accent-emerald: #1b6b47;
+    --accent-leaf: #2e8b57;
+    --accent-amber: #d98218;
+    --accent-gold: #f5b041;
+    --accent-pln-blue: #005b96;
+    --text-dark: #14261c;
+    --text-muted: #425a4c;
+    --border-soft: #cde0d3;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #091711;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-dark);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Main App Shell */
+  #app-shell {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: radial-gradient(circle at center, #133325 0%, #08150f 100%);
+  }
+
+  /* Top Toolbar */
+  #top-bar {
+    width: 100%;
+    height: 48px;
+    padding: 0 20px;
+    background: rgba(9, 23, 17, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #e8f3ec;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .brand-badge {
+    background: var(--accent-amber);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-tool {
+    background: rgba(255, 255, 255, 0.1);
+    color: #eef7f1;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+  }
+
+  .btn-tool:hover {
+    background: var(--accent-leaf);
+    border-color: var(--accent-gold);
+    color: #fff;
+  }
+
+  /* Stage Container */
+  #stage-wrapper {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #slide-scaler {
+    width: 1280px;
+    height: 720px;
+    transform-origin: center center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-cream);
+    position: relative;
+  }
+
+  /* Fullscreen Mode: Hide all chrome, show ONLY 16:9 PPT slide */
+  body.is-fullscreen #top-bar,
+  body.is-fullscreen #bottom-bar {
+    display: none !important;
+  }
+
+  body.is-fullscreen #app-shell {
+    background: #000000;
+  }
+
+  body.is-fullscreen #slide-scaler {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Click zones in fullscreen for easy navigation */
+  .fs-nav-zone {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 12%;
+    z-index: 50;
+    cursor: pointer;
+  }
+  body.is-fullscreen .fs-nav-zone {
+    display: block;
+  }
+  #fs-prev-zone { left: 0; }
+  #fs-next-zone { right: 0; }
+
+  /* Bottom Bar */
+  #bottom-bar {
+    width: 100%;
+    height: 52px;
+    padding: 0 24px;
+    background: rgba(9, 23, 17, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #dcebe2;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .slide-counter {
+    font-size: 13.5px;
+    font-weight: 700;
+    min-width: 90px;
+    text-align: center;
+    color: var(--accent-gold);
+  }
+
+  .dots-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .dot.active {
+    width: 24px;
+    border-radius: 6px;
+    background: var(--accent-gold);
+  }
+
+  /* Slide System */
+  .slide {
+    width: 1280px;
+    height: 720px;
+    display: none;
+    flex-direction: column;
+    position: relative;
+    background: linear-gradient(155deg, #f6faf6 0%, #e8f2eb 100%);
+    padding: 26px 38px 22px 38px;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  /* Subtle Nature Background Decoration */
+  .nature-bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.14;
+  }
+
+  .slide-content {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  /* Header Bar on Content Slides */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--accent-emerald);
+    padding-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .slide-num-pill {
+    background: linear-gradient(135deg, var(--bg-forest-dark), var(--accent-emerald));
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(15, 41, 30, 0.25);
+  }
+
+  .slide-title {
+    font-size: 31px;
+    font-weight: 800;
+    color: var(--bg-forest-dark);
+    line-height: 1.15;
+    letter-spacing: -0.3px;
+  }
+
+  .header-tag {
+    background: #d9ece0;
+    color: var(--bg-forest-dark);
+    border: 1.5px solid #9ec7ae;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* Cards & Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    flex: 1;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    flex: 1;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 14px rgba(15, 41, 30, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-dark {
+    background: linear-gradient(145deg, var(--bg-forest-dark) 0%, var(--bg-forest-light) 100%);
+    color: #f2f9f4;
+    border: none;
+  }
+
+  .card-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--accent-emerald);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1.5px solid #e1ede5;
+    padding-bottom: 6px;
+  }
+
+  .card-dark .card-title {
+    color: var(--accent-gold);
+    border-bottom-color: rgba(255, 255, 255, 0.18);
+  }
+
+  ul.clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    justify-content: space-around;
+  }
+
+  ul.clean-list li {
+    font-size: 15.5px;
+    line-height: 1.38;
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-dark);
+  }
+
+  ul.clean-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--accent-amber);
+    font-weight: 900;
+    font-size: 16px;
+  }
+
+  .card-dark ul.clean-list li {
+    color: #eaf5ee;
+  }
+
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-emerald);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13.5px;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    margin-right: 8px;
+    padding: 0 6px;
+  }
+
+  .step-badge.amber {
+    background: var(--accent-amber);
+  }
+
+  /* Cover Slide Specific */
+  .slide-cover {
+    background: linear-gradient(130deg, #0b2218 0%, #163d2d 52%, #1f543e 100%);
+    color: #ffffff;
+    padding: 34px 44px;
+  }
+
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 28px;
+    height: 100%;
+    align-items: stretch;
+    position: relative;
+    z-index: 2;
+  }
+
+  .cover-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cover-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245, 176, 65, 0.18);
+    border: 1.5px solid var(--accent-gold);
+    color: var(--accent-gold);
+    padding: 6px 14px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 700;
+    width: fit-content;
+  }
+
+  .cover-main-title {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.16;
+    color: #ffffff;
+    margin: 10px 0;
+  }
+
+  .cover-sub-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #bde0ca;
+    line-height: 1.35;
+  }
+
+  .identity-box {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    font-size: 14.5px;
+  }
+
+  .id-item span.lbl {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent-gold);
+    font-weight: 700;
+  }
+
+  .id-item span.val {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 15px;
+  }
+
+  /* Footer Strip */
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    border-top: 1px solid #cde0d3;
+    padding-top: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Print PDF 16:9 */
+  @media print {
+    @page {
+      size: 16in 9in;
+      margin: 0;
+    }
+    html, body {
+      width: 16in;
+      height: 9in;
+      background: #fff;
+      overflow: visible;
+    }
+    #top-bar, #bottom-bar, .fs-nav-zone {
+      display: none !important;
+    }
+    #app-shell, #stage-wrapper, #slide-scaler {
+      width: 100% !important;
+      height: auto !important;
+      transform: none !important;
+      box-shadow: none !important;
+      display: block !important;
+      background: #fff !important;
+    }
+    .slide {
+      display: flex !important;
+      width: 16in !important;
+      height: 9in !important;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="app-shell">
+  <!-- Top Bar -->
+  <div id="top-bar">
+    <div class="brand-title">
+      <span class="brand-badge">PLN ULP BATU</span>
+      <span>Presentasi Laporan PKL — Pemeliharaan PHBTR (Ken Arya Verisqo Lingga)</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn-tool" onclick="toggleFullscreen()" title="Tampilan PPT Layar Penuh (Tombol F)">⛶ Fullscreen (F)</button>
+      <button class="btn-tool" onclick="window.print()" title="Simpan ke PDF 16:9">🖨️ Print / PDF</button>
+    </div>
+  </div>
+
+  <!-- Stage -->
+  <div id="stage-wrapper">
+    <div id="fs-prev-zone" class="fs-nav-zone" onclick="prevSlide()" title="Slide Sebelumnya"></div>
+    <div id="fs-next-zone" class="fs-nav-zone" onclick="nextSlide()" title="Slide Berikutnya"></div>
+
+    <div id="slide-scaler">
+
+      <!-- ==================== SLIDE 1: COVER ==================== -->
+      <section class="slide slide-cover active" data-slide="1">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <div>
+              <div class="cover-pill">⚡ LAPORAN PRAKTIK KERJA LAPANGAN (PKL) • TAHUN 2026</div>
+              <h1 class="cover-main-title">Pemeliharaan Perangkat Hubung Bagi Tegangan Rendah (PHBTR) pada Jaringan Distribusi Tenaga Listrik</h1>
+              <p class="cover-sub-title">Studi Pelaksanaan Pemeliharaan Panel PHBTR &amp; Pemasangan Penghalang Binatang di PT PLN (Persero) UP3 Malang – ULP Batu</p>
+            </div>
+
+            <div class="identity-box">
+              <div class="id-item">
+                <span class="lbl">Disusun Oleh</span>
+                <span class="val">Ken Arya Verisqo Lingga (NIS 24309/072.049)</span>
+              </div>
+              <div class="id-item">
+                <span class="lbl">Kompetensi Keahlian &amp; Sekolah</span>
+                <span class="val">Teknik Instalasi Tenaga Listrik — SMKN 1 Singosari</span>
+              </div>
+              <div class="id-item">
+                <span class="lbl">Pembimbing Industri (ULP Batu)</span>
+                <span class="val">Muh Nursyam (NIP. 9618839ZY)</span>
+              </div>
+              <div class="id-item">
+                <span class="lbl">Pembimbing Sekolah</span>
+                <span class="val">Deni Nir Lita Furi, S.Pd.</span>
+              </div>
+              <div class="id-item">
+                <span class="lbl">Pimpinan Unit &amp; Kepala Sekolah</span>
+                <span class="val">Redi Ramadhan (MULP) • Sumijah, S.Pd., M.Si.</span>
+              </div>
+              <div class="id-item">
+                <span class="lbl">Periode Pelaksanaan PKL</span>
+                <span class="val">01 Juli 2026 – 30 November 2026 (5 Bulan)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Nature + PHBTR SVG Illustration -->
+          <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.18);border-radius:16px;padding:16px;">
+            <svg viewBox="0 0 360 520" width="100%" height="100%">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1d5c42"/>
+                  <stop offset="100%" stop-color="#0d261b"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="360" height="520" rx="12" fill="url(#skyGrad)"/>
+              <!-- Mountain & Pine Trees (Alam Kota Batu) -->
+              <polygon points="0,330 110,180 230,330" fill="#174733"/>
+              <polygon points="140,330 265,165 360,330" fill="#133b2a"/>
+              <polygon points="35,360 60,285 85,360" fill="#236b4a"/>
+              <polygon points="285,365 315,275 345,365" fill="#236b4a"/>
+              <rect x="0" y="345" width="360" height="175" fill="#0d2419"/>
+
+              <!-- Utility Pole & Transformer -->
+              <rect x="75" y="65" width="14" height="295" fill="#9fb3a8" rx="3"/>
+              <rect x="42" y="95" width="80" height="8" fill="#cbd5cf"/>
+              <!-- Insulators & SUTM Wires -->
+              <circle cx="48" cy="90" r="5" fill="#f5b041"/>
+              <circle cx="82" cy="90" r="5" fill="#f5b041"/>
+              <circle cx="116" cy="90" r="5" fill="#f5b041"/>
+              <path d="M0,82 Q48,92 116,86 T360,78" stroke="#f5b041" stroke-width="2.5" fill="none"/>
+              <!-- Trafo Distribusi -->
+              <rect x="52" y="130" width="60" height="65" rx="6" fill="#4f6d61" stroke="#cde0d3" stroke-width="2"/>
+              <text x="82" y="167" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">TRAFO 20kV</text>
+
+              <!-- Open PHBTR Cabinet -->
+              <rect x="145" y="195" width="165" height="225" rx="8" fill="#dce7e0" stroke="#ffffff" stroke-width="3"/>
+              <rect x="155" y="205" width="145" height="205" rx="4" fill="#1f3329"/>
+              <!-- Busbar R S T N -->
+              <rect x="168" y="220" width="118" height="7" fill="#e74c3c" rx="2"/>
+              <rect x="168" y="234" width="118" height="7" fill="#f1c40f" rx="2"/>
+              <rect x="168" y="248" width="118" height="7" fill="#2ecc71" rx="2"/>
+              <rect x="168" y="262" width="118" height="7" fill="#3498db" rx="2"/>
+              <!-- NH Fuses -->
+              <rect x="172" y="285" width="24" height="52" rx="3" fill="#f8f9fa" stroke="#d98218" stroke-width="2"/>
+              <rect x="204" y="285" width="24" height="52" rx="3" fill="#f8f9fa" stroke="#d98218" stroke-width="2"/>
+              <rect x="236" y="285" width="24" height="52" rx="3" fill="#f8f9fa" stroke="#d98218" stroke-width="2"/>
+              <rect x="268" y="285" width="24" height="52" rx="3" fill="#f8f9fa" stroke="#d98218" stroke-width="2"/>
+              <!-- Outgoing Cables + Animal Barrier -->
+              <line x1="184" y1="337" x2="184" y2="410" stroke="#e74c3c" stroke-width="4"/>
+              <line x1="216" y1="337" x2="216" y2="410" stroke="#f1c40f" stroke-width="4"/>
+              <line x1="248" y1="337" x2="248" y2="410" stroke="#2ecc71" stroke-width="4"/>
+              <line x1="280" y1="337" x2="280" y2="410" stroke="#3498db" stroke-width="4"/>
+              <rect x="162" y="382" width="132" height="14" rx="3" fill="rgba(245,176,65,0.35)" stroke="#f5b041" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <text x="228" y="392" text-anchor="middle" fill="#ffd97d" font-size="9" font-weight="bold">PENGHALANG BINATANG</text>
+
+              <text x="180" y="458" text-anchor="middle" fill="#f5b041" font-size="14" font-weight="800">GARDU DISTRIBUSI &amp; PANEL PHBTR</text>
+              <text x="180" y="480" text-anchor="middle" fill="#bde0ca" font-size="12">PT PLN (Persero) UP3 Malang – ULP Batu</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: PROFIL PERUSAHAAN ==================== -->
+      <section class="slide" data-slide="2">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">01</span>
+              <h2 class="slide-title">Profil Perusahaan &amp; Wilayah Kerja ULP Batu</h2>
+            </div>
+            <span class="header-tag">PT PLN (Persero) UP3 Malang</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">🏢 Identitas &amp; Wilayah Operasional</div>
+              <ul class="clean-list">
+                <li><strong>Unit Kerja:</strong> PT PLN (Persero) Unit Layanan Pelanggan (ULP) Batu, berada di bawah koordinasi UP3 Malang (UID Jawa Timur).</li>
+                <li><strong>Alamat Kantor:</strong> Jl. Trunojoyo, Kel. Songgokerto, Kec. Batu, Kota Batu, Jawa Timur 65312.</li>
+                <li><strong>Cakupan Layanan:</strong> Melayani sektor rumah tangga, pariwisata, perdagangan, dan industri di kawasan Kota Batu dan sekitarnya (bagian dari 14 rayon Malang Raya).</li>
+                <li><strong>Fokus Tugas Utama:</strong> Pelayanan penyambungan baru, perubahan daya/migrasi, transaksi energi, serta pemeliharaan &amp; keandalan jaringan distribusi.</li>
+              </ul>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card card-dark" style="flex:1;">
+                <div class="card-title">🎯 Visi &amp; Misi PT PLN (Persero)</div>
+                <ul class="clean-list">
+                  <li><strong>Visi:</strong> Menjadi Perusahaan Listrik Terkemuka se-Asia Tenggara dan <em>#1 Pilihan Pelanggan</em> untuk Solusi Energi.</li>
+                  <li><strong>Misi Utama:</strong> Menjalankan bisnis kelistrikan berorientasi kepuasan pelanggan, meningkatkan kualitas hidup masyarakat, mendorong ekonomi, dan berwawasan lingkungan.</li>
+                </ul>
+              </div>
+
+              <div class="card" style="flex:1;">
+                <div class="card-title">🛠️ Fasilitas Fisik &amp; Non-Fisik Penunjang</div>
+                <ul class="clean-list">
+                  <li><strong>Fasilitas Fisik:</strong> Ruang pelayanan pelanggan, administrasi, teknik, SPKLU Batu, serta aset jaringan 20 kV (9 penyulang, 305,5 kms, 6.805 tiang, 615 gardu).</li>
+                  <li><strong>Fasilitas Non-Fisik:</strong> Layanan Contact Center 123 (24 jam), aplikasi digital <strong>PLN Mobile</strong>, sistem K3L terpadu, dan edukasi keselamatan listrik publik.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 2 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: STRUKTUR ORGANISASI & AKHLAK ==================== -->
+      <section class="slide" data-slide="3">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">02</span>
+              <h2 class="slide-title">Struktur Organisasi ULP Batu &amp; Budaya AKHLAK</h2>
+            </div>
+            <span class="header-tag">Tata Kelola &amp; Nilai BUMN</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">👥 Susunan Pimpinan &amp; Bidang ULP Batu</div>
+              <ul class="clean-list">
+                <li><strong>Manajer ULP (MULP):</strong> <em>Redi Ramadhan</em> — Pengambil keputusan strategis dan penanggung jawab seluruh operasional unit.</li>
+                <li><strong>SPV Teknik:</strong> <em>Muh Nursyam</em> (Staff: Rizal Prasetyawan) — Pemeliharaan jaringan, gardu distribusi, PHBTR, &amp; penanganan gangguan.</li>
+                <li><strong>SPV Pelayanan Pelanggan (PP):</strong> <em>Agung Rahmat N</em> — Layanan pasang baru, tambah daya, migrasi, &amp; pengaduan pelanggan.</li>
+                <li><strong>SPV Transaksi Energi (TE):</strong> <em>Rizky Kurniawan</em> (Staff: Zamzia Mulia R) — Pencatatan kWh meter, akurasi pengukuran, &amp; penagihan.</li>
+                <li><strong>SPV K3LH &amp; KAM:</strong> <em>Rahajeng Eka P</em> (Staff: M. Hafiz) — Pengawasan K3, APD petugas, &amp; keamanan lingkungan kerja.</li>
+                <li><strong>Officer Kinerja:</strong> <em>Nandung Hadi S &amp; Kharisma Cahya T</em> — Administrasi surat-menyurat, arsip, &amp; evaluasi laporan kinerja unit.</li>
+              </ul>
+            </div>
+
+            <div class="card card-dark">
+              <div class="card-title">🌟 Budaya Kerja Core Values AKHLAK (SE-7/MBU/07/2020)</div>
+              <ul class="clean-list">
+                <li><strong>AMANAH:</strong> Memegang teguh kepercayaan yang diberikan, jujur, menepati komitmen, dan bertanggung jawab penuh atas setiap tugas.</li>
+                <li><strong>KOMPETEN:</strong> Terus belajar dan mengembangkan kapabilitas teknis maupun pelayanan demi menghasilkan kualitas kerja terbaik.</li>
+                <li><strong>HARMONIS:</strong> Saling peduli, menghargai perbedaan, dan membangun suasana kerja yang kondusif antarpegawai maupun siswa PKL.</li>
+                <li><strong>LOYAL:</strong> Berdedikasi tinggi serta mengutamakan kepentingan bangsa, negara, dan keandalan pasokan listrik perusahaan.</li>
+                <li><strong>ADAPTIF:</strong> Cepat menyesuaikan diri menghadapi perubahan teknologi digital (seperti PLN Mobile &amp; peta aset digital) serta proaktif berinovasi.</li>
+                <li><strong>KOLABORATIF:</strong> Membangun sinergi lintas bidang (Teknik, PP, TE, dan K3L) untuk mempercepat penyelesaian pekerjaan lapangan.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 3 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4: TUJUAN & MANFAAT PKL (TANPA LANDASAN HUKUM) ==================== -->
+      <section class="slide" data-slide="4">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">03</span>
+              <h2 class="slide-title">Tujuan &amp; Manfaat Praktik Kerja Lapangan (PKL)</h2>
+            </div>
+            <span class="header-tag">Relevansi Kompetensi Keahlian TITL</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">🎯 Tujuan Pelaksanaan PKL</div>
+              <ul class="clean-list">
+                <li><strong>Penguatan Soft Skills:</strong> Menanamkan kedisiplinan, etos kerja, tanggung jawab, serta komunikasi profesional di lingkungan industri ketenagalistrikan.</li>
+                <li><strong>Penerapan Hard Skills Sesuai POS:</strong> Melatih siswa mempraktikkan kompetensi instalasi dan jaringan distribusi sesuai Prosedur Operasional Standar (POS) PLN.</li>
+                <li><strong>Pendalaman Keahlian Teknis:</strong> Mengasah keterampilan pemeliharaan gardu distribusi dan panel PHBTR agar selaras dengan kebutuhan industri nyata.</li>
+                <li><strong>Kemandirian &amp; Jiwa Wirausaha:</strong> Membekali kemandirian kerja dan pemecahan masalah teknis di lapangan sebagai modal karier pasca-lulus.</li>
+                <li><strong>Link and Match Pendidikan:</strong> Mewujudkan kerja sama terstruktur antara SMKN 1 Singosari dan PT PLN (Persero) ULP Batu.</li>
+                <li><strong>Pengakuan Pengalaman Kerja:</strong> Mengakui capaian praktik kerja industri sebagai bagian integral dari kurikulum pendidikan kejuruan.</li>
+              </ul>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card" style="flex:1;">
+                <div class="card-title">👨‍🎓 Manfaat Bagi Siswa</div>
+                <ul class="clean-list">
+                  <li>Mengasah keterampilan teknis kelistrikan langsung di lapangan di bawah bimbingan praktisi PLN berpengalaman.</li>
+                  <li>Membentuk karakter kerja disiplin, teliti terhadap keselamatan (K3), dan mampu berkontribusi nyata dalam tim pemeliharaan.</li>
+                </ul>
+              </div>
+
+              <div class="card" style="flex:1;">
+                <div class="card-title">🏫 Manfaat Bagi Sekolah (SMKN 1 Singosari)</div>
+                <ul class="clean-list">
+                  <li>Memastikan kesesuaian kurikulum Teknik Instalasi Tenaga Listrik dengan perkembangan standar kerja di dunia industri.</li>
+                  <li>Mempererat kemitraan berkelanjutan antara sekolah dengan PT PLN (Persero) UP3 Malang – ULP Batu.</li>
+                </ul>
+              </div>
+
+              <div class="card card-dark" style="flex:1;">
+                <div class="card-title">⚡ Manfaat Bagi Perusahaan (PT PLN ULP Batu)</div>
+                <ul class="clean-list">
+                  <li>Mendapatkan dukungan tenaga bantu operasional dalam pemeliharaan PHBTR, inspeksi jaringan, dan pelayanan pelanggan.</li>
+                  <li>Meningkatkan citra positif perusahaan dalam kontribusi pendidikan vokasi sekaligus menjaring bibit tenaga kerja terampil.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 4 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: K3 & 6 APD STANDAR PLN ==================== -->
+      <section class="slide" data-slide="5">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">04</span>
+              <h2 class="slide-title">Keselamatan Kerja (K3L) &amp; 6 APD Standar PLN</h2>
+            </div>
+            <span class="header-tag">Zero Accident • Standar SNI &amp; IEC</span>
+          </div>
+
+          <div class="card card-dark" style="padding:12px 20px;flex-direction:row;align-items:center;justify-content:space-between;flex:0 0 auto;">
+            <div style="font-size:15.5px;line-height:1.4;">
+              <strong style="color:var(--accent-gold);">Penerapan Program K3L &amp; KAM ULP Batu:</strong> Setiap pekerjaan wajib diawali <em>Safety Briefing</em>, pemeriksaan kondisi APD, pembebasan tegangan (pelepasan FCO) oleh petugas berwenang, serta pengawasan ketat risiko bahaya listrik dan ketinggian.
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-title">⛑️ 1. Helm Keselamatan (Safety Helmet)</div>
+              <ul class="clean-list">
+                <li><strong>Standar:</strong> SNI / EN 397 dengan isolasi listrik.</li>
+                <li><strong>Fungsi:</strong> Melindungi kepala dari benturan mekanis dan kejatuhan benda keras saat bekerja di sekitar tiang dan gardu distribusi.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🥾 2. Sepatu Keselamatan (Safety Shoes)</div>
+              <ul class="clean-list">
+                <li><strong>Standar:</strong> EN ISO 20345 &amp; IEC 50321-1 (isolasi listrik).</li>
+                <li><strong>Fungsi:</strong> Melindungi kaki dari benda tajam, tertimpa alat, tergelincir, serta mencegah aliran arus bocor ke tanah.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🧤 3. Sarung Tangan Isolasi (Safety Gloves)</div>
+              <ul class="clean-list">
+                <li><strong>Standar:</strong> IEC 60903 / ASTM D120 + pelindung kulit luar.</li>
+                <li><strong>Fungsi:</strong> Melindungi tangan dari sengatan listrik sesuai kelas tegangan serta goresan saat membersihkan komponen panel.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🦺 4. Rompi Keselamatan (Safety Vest)</div>
+              <ul class="clean-list">
+                <li><strong>Standar:</strong> EN ISO 20471 (<em>High Visibility Clothing</em>).</li>
+                <li><strong>Fungsi:</strong> Warna mencolok dan pita reflektif memastikan keberadaan petugas mudah terlihat pengendara di tepi jalan raya.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🥽 5. Kacamata Pelindung (Safety Glasses)</div>
+              <ul class="clean-list">
+                <li><strong>Standar:</strong> EN 166 perlindungan mata industri.</li>
+                <li><strong>Fungsi:</strong> Melindungi mata dari debu panel, serpihan ranting saat rabas pohon, maupun potensi percikan bunga api listrik.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🪢 6. Full Body Harness</div>
+              <ul class="clean-list">
+                <li><strong>Standar:</strong> EN 361 sistem perlindungan jatuh.</li>
+                <li><strong>Fungsi:</strong> Dilengkapi tali pengaman dan pengait ganda untuk mencegah petugas terjatuh saat memanjat tiang jaringan distribusi.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 5 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6: PENGERTIAN, FUNGSI & PRINSIP KERJA PHBTR ==================== -->
+      <section class="slide" data-slide="6">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">05</span>
+              <h2 class="slide-title">Pengertian, Fungsi &amp; Prinsip Kerja PHBTR</h2>
+            </div>
+            <span class="header-tag">Sistem Distribusi Tegangan Rendah</span>
+          </div>
+
+          <!-- Single-line Flow Diagram -->
+          <div class="card card-dark" style="padding:14px 20px;flex:0 0 auto;">
+            <div class="card-title" style="margin-bottom:8px;">⚡ Alur Penyaluran Energi Listrik (Single-Line Diagram Distribusi)</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;font-size:14px;font-weight:700;">
+              <div style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:8px;flex:1;border:1px solid rgba(255,255,255,0.2);">SUTM 20 kV<br><span style="font-size:12px;color:#bde0ca;">Jaringan Tegangan Menengah</span></div>
+              <span style="color:var(--accent-gold);font-size:20px;">➔</span>
+              <div style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:8px;flex:1;border:1px solid rgba(255,255,255,0.2);">FCO &amp; Trafo Distribusi<br><span style="font-size:12px;color:#bde0ca;">Penurun 20 kV ke 380/220 V</span></div>
+              <span style="color:var(--accent-gold);font-size:20px;">➔</span>
+              <div style="background:rgba(217,130,24,0.3);padding:10px 12px;border-radius:8px;flex:1.15;border:2px solid var(--accent-gold);">PANEL PHBTR<br><span style="font-size:12px;color:#ffd97d;">Incoming ➔ Busbar ➔ NH Fuse</span></div>
+              <span style="color:var(--accent-gold);font-size:20px;">➔</span>
+              <div style="background:rgba(255,255,255,0.12);padding:10px 12px;border-radius:8px;flex:1;border:1px solid rgba(255,255,255,0.2);">Kabel Outgoing JTR<br><span style="font-size:12px;color:#bde0ca;">Pembagian per Jurusan</span></div>
+              <span style="color:var(--accent-gold);font-size:20px;">➔</span>
+              <div style="background:rgba(46,139,87,0.35);padding:10px 12px;border-radius:8px;flex:1;border:1px solid #6ee7b7;">Pelanggan<br><span style="font-size:12px;color:#bde0ca;">Rumah Tangga &amp; Bisnis</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">📘 Pengertian &amp; Prinsip Kerja PHBTR</div>
+              <ul class="clean-list">
+                <li><strong>Pengertian:</strong> Perangkat Hubung Bagi Tegangan Rendah (PHBTR) adalah panel instalasi pada gardu distribusi untuk menghubungkan, membagi, dan mengamankan energi listrik sisi tegangan rendah (380/220 V).</li>
+                <li><strong>Alur Masuk Daya:</strong> Energi dari sisi sekunder transformator masuk melalui <em>kabel incoming</em> menuju saklar utama dan <em>busbar</em> (rel pembagi).</li>
+                <li><strong>Distribusi &amp; Proteksi Jurusan:</strong> Dari <em>busbar</em>, arus dialirkan melewati pengaman <strong>NH Fuse</strong> ke masing-masing jurusan <em>kabel outgoing</em> JTR.</li>
+                <li><strong>Isolasi Gangguan:</strong> Jika terjadi hubung singkat atau beban lebih pada satu jurusan, elemen lebur NH Fuse putus sehingga jurusan lain tetap menyala normal.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">⚙️ 5 Fungsi Utama PHBTR</div>
+              <ul class="clean-list">
+                <li><strong>1. Membagi Tenaga Listrik:</strong> Menyalurkan daya dari transformator distribusi ke beberapa jurusan JTR secara merata dan teratur.</li>
+                <li><strong>2. Melindungi Jaringan:</strong> Memutus rangkaian secara otomatis saat terjadi arus lebih (<em>overload</em>) atau hubung singkat (<em>short circuit</em>) via NH Fuse.</li>
+                <li><strong>3. Menghubungkan Rangkaian:</strong> Menjadi penghubung utama antara keluaran sekunder transformator dengan jaringan distribusi tegangan rendah.</li>
+                <li><strong>4. Memudahkan Pengaturan:</strong> Memungkinkan pengaturan beban antar-fasa (R, S, T) dan pemisahan jurusan saat manuver jaringan.</li>
+                <li><strong>5. Memudahkan Pemeliharaan:</strong> Menyediakan titik pemeriksaan visual, pembersihan, serta pengukuran arus dan tegangan bagi petugas teknik.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 6 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7: JENIS & 12 KOMPONEN UTAMA PHBTR ==================== -->
+      <section class="slide" data-slide="7">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">06</span>
+              <h2 class="slide-title">Jenis PHBTR &amp; 12 Komponen Utama Panel</h2>
+            </div>
+            <span class="header-tag">Konstruksi &amp; Anatomi Peralatan</span>
+          </div>
+
+          <div class="grid-2" style="flex:0 0 auto;">
+            <div class="card" style="padding:12px 18px;">
+              <div class="card-title" style="margin-bottom:6px;">🏠 PHBTR Pasangan Dalam</div>
+              <p style="font-size:14.5px;line-height:1.38;">Dipasang di dalam bangunan gardu beton atau gardu kios sehingga komponen terlindung langsung dari hujan, panas matahari, dan debu jalanan.</p>
+            </div>
+            <div class="card" style="padding:12px 18px;">
+              <div class="card-title" style="margin-bottom:6px;">🌳 PHBTR Pasangan Luar</div>
+              <p style="font-size:14.5px;line-height:1.38;">Dipasang di ruang terbuka pada gardu portal atau gardu tiang; dilengkapi selungkup panel kedap cuaca dan rentan dimasuki binatang kecil.</p>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div class="card-title">🔩 12 Komponen Utama pada Perangkat Hubung Bagi Tegangan Rendah (PHBTR)</div>
+            <div class="grid-3" style="gap:12px;">
+              <ul class="clean-list">
+                <li><strong>1. Busbar (Rel Pembagi):</strong> Penghantar tembaga/aluminium pembagi daya fasa R, S, T, dan N.</li>
+                <li><strong>2. NH Fuse (Sekering):</strong> Pengaman lebur pemutus arus lebih &amp; hubung singkat per jurusan.</li>
+                <li><strong>3. Fuse Base:</strong> Dudukan penjepit pisau NH Fuse yang harus bebas korosi agar tidak panas.</li>
+                <li><strong>4. Sakelar Utama (Main Switch):</strong> Pemutus/penghubung daya utama dari trafo ke busbar.</li>
+              </ul>
+              <ul class="clean-list">
+                <li><strong>5. Isolator (Insulator):</strong> Penopang busbar berbahan isolator pencegah hubung singkat ke bodi panel.</li>
+                <li><strong>6. Kabel Incoming:</strong> Kabel penghantar masuk dari terminal sekunder trafo menuju PHBTR.</li>
+                <li><strong>7. Kabel Outgoing:</strong> Kabel saluran keluar dari NH Fuse menuju jaringan JTR pelanggan.</li>
+                <li><strong>8. Terminal Kabel:</strong> Titik sambungan konduktor/sepatu kabel yang wajib kencang agar tidak <em>hotspot</em>.</li>
+              </ul>
+              <ul class="clean-list">
+                <li><strong>9. Grounding (Pembumian):</strong> Pengaman bagian logam panel ke tanah pencegah bahaya tegangan sentuh.</li>
+                <li><strong>10. Box Panel (Selungkup):</strong> Pelindung fisik komponen dalam dari hujan, debu, dan binatang.</li>
+                <li><strong>11. Alat Ukur Listrik:</strong> Amperemeter &amp; Voltmeter panel pemantau beban serta tegangan jaringan.</li>
+                <li><strong>12. Single Line Diagram:</strong> Bagan satu garis panduan susunan rangkaian &amp; pembagian jurusan.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 7 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 8: POTENSI GANGGUAN & TUJUAN PEMELIHARAAN ==================== -->
+      <section class="slide" data-slide="8">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">07</span>
+              <h2 class="slide-title">Potensi Gangguan PHBTR &amp; Tujuan Pemeliharaan</h2>
+            </div>
+            <span class="header-tag">Preventive Maintenance</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">⚠️ 6 Potensi Gangguan pada PHBTR</div>
+              <ul class="clean-list">
+                <li><strong>1. Hubung Singkat (Short Circuit):</strong> Pertemuan langsung antar-fasa atau fasa-netral berimpedansi rendah yang memicu lonjakan arus tinggi.</li>
+                <li><strong>2. Beban Lebih (Overload):</strong> Arus beban melampaui kapasitas hantar kabel/NH Fuse sehingga memicu kenaikan suhu berlebih.</li>
+                <li><strong>3. Sambungan Longgar:</strong> Ikatan baut terminal/sepatu kabel mengendur sehingga tahanan kontak naik dan menimbulkan panas (<em>overheating</em>).</li>
+                <li><strong>4. Penumpukan Debu &amp; Kotoran:</strong> Debu lembap pada isolator dan busbar menurunkan tahanan isolasi serta memicu kebocoran arus.</li>
+                <li><strong>5. Gangguan Akibat Binatang:</strong> Tikus, cicak, atau serangga masuk lewat celah panel dan menyentuh bagian bertegangan.</li>
+                <li><strong>6. Korosi Komponen Logam:</strong> Oksidasi akibat kelembapan udara Kota Batu yang merusak kualitas kontak busbar dan dudukan sekering.</li>
+              </ul>
+            </div>
+
+            <div class="card card-dark">
+              <div class="card-title">🛡️ 6 Tujuan Pemeliharaan Berkala PHBTR</div>
+              <ul class="clean-list">
+                <li><strong>1. Menjaga Kebersihan Fisik:</strong> Memastikan bagian dalam maupun luar panel PHBTR tetap bersih, kering, dan terawat.</li>
+                <li><strong>2. Mencegah Akumulasi Debu:</strong> Menghilangkan debu, sarang serangga, dan kotoran sebelum menurunkan kinerja isolasi komponen.</li>
+                <li><strong>3. Deteksi Dini Kerusakan:</strong> Menemukan perubahan warna akibat panas, korosi, atau komponen aus lebih awal sebelum padam meluas.</li>
+                <li><strong>4. Mencegah Gangguan Binatang:</strong> Menutup celah masuk dan memasang penghalang binatang pada kabel tegangan rendah.</li>
+                <li><strong>5. Memperpanjang Usia Aset:</strong> Menjaga performa pisau kontak NH Fuse, busbar, dan sakelar utama agar awet beroperasi.</li>
+                <li><strong>6. Menjamin Keandalan &amp; Keamanan:</strong> Memastikan kontinuitas penyaluran listrik yang aman bagi petugas maupun pelanggan.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 8 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 9: LANGKAH PERAWATAN PHBTR (TAHAP 1 - 5) ==================== -->
+      <section class="slide" data-slide="9">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">08</span>
+              <h2 class="slide-title">Persiapan &amp; Langkah Awal Perawatan PHBTR (1–5)</h2>
+            </div>
+            <span class="header-tag">SOP Pemeliharaan Gardu Distribusi</span>
+          </div>
+
+          <!-- Tools & Materials Strip -->
+          <div class="card" style="padding:12px 18px;background:#eef7f1;flex:0 0 auto;">
+            <div style="font-size:15px;line-height:1.4;">
+              <strong style="color:var(--accent-emerald);">🧰 Alat &amp; Bahan Kerja:</strong> APD Lengkap (Helm, Sarung Tangan Isolasi/Kain, Sepatu Safety) • <em>Stick FCO</em> (Telescopic Hot Stick) • Kuas Pembersih • Capi / Kain Lap • <em>Contact Grease</em> (Pelumas Khusus) • Tang Ampere &amp; Multimeter • Jaring Penghalang Binatang &amp; Kabel TR Bekas.
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">📋 Tahap Persiapan &amp; Pengamanan Sumber</div>
+              <ul class="clean-list">
+                <li><span class="step-badge">1</span><strong>Safety Briefing &amp; Koordinasi:</strong> Petugas PLN memberikan arahan tujuan pekerjaan, pembagian tugas tim, urutan SOP, dan identifikasi potensi bahaya di lokasi gardu.</li>
+                <li><span class="step-badge">2</span><strong>Pemakaian APD Lengkap:</strong> Seluruh petugas dan siswa PKL mengenakan helm safety, sepatu keselamatan, rompi reflektif, dan sarung tangan sesuai standar K3.</li>
+                <li><span class="step-badge">3</span><strong>Pengamanan / Pelepasan FCO:</strong> Petugas berwenang membuka <em>Fuse Cut Out (FCO)</em> sisi tegangan menengah menggunakan <em>stick FCO</em> untuk memutus suplai ke transformator.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🔧 Tahap Pembebasan Panel &amp; Perawatan NH Fuse</div>
+              <ul class="clean-list">
+                <li><span class="step-badge amber">4</span><strong>Mematikan Saklar Utama Panel:</strong> Setelah sumber terputus, petugas mematikan saklar utama (<em>Main Switch</em>) pada panel PHBTR dan memastikan panel dalam kondisi bebas tegangan.</li>
+                <li><span class="step-badge amber">5</span><strong>Pelepasan &amp; Pembersihan NH Fuse:</strong> Melepas NH Fuse dari dudukannya, membersihkan bagian pisau kontak dari debu/oksidasi, serta mengoleskan <em>grease</em> khusus sesuai ketentuan agar kontak tetap optimal.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 9 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 10: LANGKAH PERAWATAN PHBTR (TAHAP 6 - 10) ==================== -->
+      <section class="slide" data-slide="10">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">09</span>
+              <h2 class="slide-title">Langkah Lanjutan Perawatan &amp; Pengukuran PHBTR (6–10)</h2>
+            </div>
+            <span class="header-tag">Pembersihan, Penormalan &amp; Uji Ukur</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:18px;flex:1;">
+            <div class="card">
+              <div class="card-title">🧹 Pembersihan Panel, Penormalan &amp; Pencatatan Parameter</div>
+              <ul class="clean-list">
+                <li><span class="step-badge">6</span><strong>Pembersihan Kabel Bagian Line:</strong> Membersihkan kabel fasa dan netral pada jalur <em>line</em> dari debu menempel serta perawatan ringan sesuai spesifikasi.</li>
+                <li><span class="step-badge">7</span><strong>Pembersihan Bagian Dalam Panel:</strong> Menyapu dan membersihkan sudut box panel, isolator, serta dudukan sekering memakai kuas dan capi di bawah pengawasan petugas.</li>
+                <li><span class="step-badge">8</span><strong>Pemasangan Kembali NH Fuse:</strong> Memasang kembali seluruh NH Fuse yang telah dibersihkan ke dalam <em>fuse base</em> secara presisi dan kencang.</li>
+                <li><span class="step-badge amber">9</span><strong>Pemasangan FCO &amp; Aktivasi Saklar Utama:</strong> Petugas berwenang memasukkan kembali FCO dengan <em>stick</em> lalu mengaktifkan saklar utama PHBTR untuk menyalurkan tegangan.</li>
+                <li><span class="step-badge amber">10</span><strong>Pemeriksaan &amp; Pencatatan Pengukuran:</strong> Mengukur tegangan dan arus beban pada tiap jurusan (Fasa R, S, T, dan Netral) menggunakan voltmeter dan tang ampere sebagai arsip hasil pemeliharaan.</li>
+              </ul>
+            </div>
+
+            <!-- Measurement SVG Diagram -->
+            <div class="card card-dark" style="align-items:center;justify-content:center;text-align:center;">
+              <div class="card-title" style="width:100%;justify-content:center;">📊 Verifikasi Beban R-S-T-N</div>
+              <svg viewBox="0 0 260 330" width="100%" height="260">
+                <rect x="20" y="15" width="220" height="300" rx="10" fill="#10291e" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="130" y="42" text-anchor="middle" fill="#f5b041" font-size="13" font-weight="bold">PENGUKURAN TANG AMPERE</text>
+                <!-- 4 Phase Bars -->
+                <rect x="45" y="65" width="32" height="150" rx="4" fill="#e74c3c"/>
+                <text x="61" y="234" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">R</text>
+                <rect x="92" y="65" width="32" height="150" rx="4" fill="#f1c40f"/>
+                <text x="108" y="234" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">S</text>
+                <rect x="139" y="65" width="32" height="150" rx="4" fill="#2ecc71"/>
+                <text x="155" y="234" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">T</text>
+                <rect x="186" y="65" width="32" height="150" rx="4" fill="#3498db"/>
+                <text x="202" y="234" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">N</text>
+                <!-- Clamp Meter Ring -->
+                <circle cx="108" cy="135" r="24" fill="none" stroke="#ffd97d" stroke-width="4" stroke-dasharray="6 3"/>
+                <rect x="65" y="252" width="130" height="44" rx="6" fill="rgba(255,255,255,0.12)" stroke="#f5b041"/>
+                <text x="130" y="271" text-anchor="middle" fill="#ffd97d" font-size="11" font-weight="bold">V_ph-N ≈ 220V | V_ph-ph ≈ 380V</text>
+                <text x="130" y="287" text-anchor="middle" fill="#dcebe2" font-size="10.5">Arus Fasa R, S, T &amp; Netral Dicatat</text>
+              </svg>
+              <p style="font-size:13.5px;color:#cde0d3;margin-top:8px;">Memastikan keseimbangan beban antar-fasa serta normalnya suplai listrik ke pelanggan pasca-pemeliharaan.</p>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 10 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 11: PEMBUATAN & PEMASANGAN PENGHALANG BINATANG ==================== -->
+      <section class="slide" data-slide="11">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">10</span>
+              <h2 class="slide-title">Pembuatan &amp; Pemasangan Penghalang Binatang</h2>
+            </div>
+            <span class="header-tag">Proteksi Jaringan Tegangan Rendah (TR)</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:18px;flex:1;">
+            <div class="card">
+              <div class="card-title">🦝 7 Tahap Pembuatan &amp; Pemasangan Penghalang Binatang</div>
+              <ul class="clean-list">
+                <li><span class="step-badge">1</span><strong>Penyiapan Bahan Daur Ulang:</strong> Menyiapkan potongan kabel fasa tegangan rendah (TR) bekas yang sudah tidak terpakai sebagai rangka penghalang.</li>
+                <li><span class="step-badge">2</span><strong>Pengupasan Isolasi Kabel:</strong> Mengupas sebagian lapisan isolasi luar kabel TR menggunakan tang kupas sesuai ukuran panjang yang dibutuhkan.</li>
+                <li><span class="step-badge">3</span><strong>Pemisahan Urat Konduktor Aluminium:</strong> Memisahkan dan melebarkan helai-helai kawat konduktor aluminium secara merata membentuk jari-jari penghalang (<em>radial</em>).</li>
+                <li><span class="step-badge">4</span><strong>Pemasangan Jaring Penghalang:</strong> Memasang lembaran jaring pengaman pada ujung-ujung konduktor aluminium yang telah dibentangkan satu per satu.</li>
+                <li><span class="step-badge">5</span><strong>Pengikatan &amp; Pemeriksaan Kerapatan:</strong> Memastikan jaring terpasang kuat dan rapat agar tidak mudah lepas tertiup angin kencang maupun hujan.</li>
+                <li><span class="step-badge amber">6</span><strong>Pemasangan pada Kabel TR oleh Petugas:</strong> Menyerahkan unit penghalang kepada petugas PLN berwenang untuk dipasang pada jalur kabel TR menuju PHBTR/trafo.</li>
+                <li><span class="step-badge amber">7</span><strong>Pembersihan Area Kerja:</strong> Mengumpulkan sisa potongan isolasi kabel, merapikan peralatan, dan menjaga kebersihan lingkungan sekitar tiang gardu.</li>
+              </ul>
+            </div>
+
+            <!-- Animal Barrier Illustration -->
+            <div class="card card-dark" style="align-items:center;justify-content:center;text-align:center;">
+              <div class="card-title" style="width:100%;justify-content:center;">🕸️ Desain Penghalang Radial</div>
+              <svg viewBox="0 0 260 270" width="100%" height="225">
+                <rect x="15" y="10" width="230" height="250" rx="10" fill="#10291e" stroke="#f5b041" stroke-width="1.5"/>
+                <!-- TR Cable -->
+                <line x1="25" y1="135" x2="235" y2="135" stroke="#95a5a6" stroke-width="10"/>
+                <!-- Radial Aluminum Wires -->
+                <g stroke="#e5e7eb" stroke-width="2.5">
+                  <line x1="130" y1="135" x2="130" y2="35"/>
+                  <line x1="130" y1="135" x2="130" y2="235"/>
+                  <line x1="130" y1="135" x2="60" y2="65"/>
+                  <line x1="130" y1="135" x2="200" y2="65"/>
+                  <line x1="130" y1="135" x2="60" y2="205"/>
+                  <line x1="130" y1="135" x2="200" y2="205"/>
+                  <line x1="130" y1="135" x2="45" y2="105"/>
+                  <line x1="130" y1="135" x2="215" y2="105"/>
+                  <line x1="130" y1="135" x2="45" y2="165"/>
+                  <line x1="130" y1="135" x2="215" y2="165"/>
+                </g>
+                <!-- Protective Mesh Circle -->
+                <circle cx="130" cy="135" r="78" fill="rgba(46, 204, 113, 0.16)" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="5 3"/>
+                <circle cx="130" cy="135" r="48" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <circle cx="130" cy="135" r="12" fill="#d98218"/>
+              </svg>
+              <p style="font-size:13.5px;color:#eaf5ee;margin-top:6px;">Menghalangi tikus, tupai, &amp; binatang merambat dari kabel TR menuju terminal bertegangan tanpa mengganggu sirkulasi udara.</p>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 11 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 12: KEGIATAN PENDUKUNG LAPANGAN & PELAYANAN ==================== -->
+      <section class="slide" data-slide="12">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">11</span>
+              <h2 class="slide-title">Kegiatan Pendukung Lapangan &amp; Pelayanan Pelanggan</h2>
+            </div>
+            <span class="header-tag">Operasional Harian ULP Batu</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-title">🌳 1. Rabas Ranting Pohon (ROW)</div>
+              <ul class="clean-list">
+                <li>Pemangkasan dahan/ranting pohon yang mendekati jaringan SUTM 20 kV menggunakan <em>telescopic hot stick</em> &amp; gergaji pangkas.</li>
+                <li>Menjaga jarak aman jaringan dari gangguan dahan tumbang serta membersihkan sisa potongan di jalan.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🔌 2. Pelayanan Keandalan (YANDAL)</div>
+              <ul class="clean-list">
+                <li>Mendampingi petugas dalam penggantian MCB pelanggan yang rusak atau mengalami trip berulang.</li>
+                <li>Memastikan spesifikasi MCB pengganti sesuai daya kontrak serta pengujian fungsi normal setelah pemasangan.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🏭 3. Pemeliharaan Area Kubikel (HAR)</div>
+              <ul class="clean-list">
+                <li>Pembersihan ruang gardu beton dan bagian luar kubikel tegangan menengah 20 kV.</li>
+                <li>Menjaga lingkungan ruang peralatan bebas debu, kelembapan berlebih, dan sampah agar operasi aman.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🗺️ 4. Inspeksi Jaringan &amp; Peta Aset</div>
+              <ul class="clean-list">
+                <li>Pemeriksaan visual kelengkapan <em>cover</em> komponen trafo pada penyulang <strong>Predator</strong> dan <strong>Wastra Indah</strong>.</li>
+                <li>Pendataan titik lokasi gardu dan potensi gangguan menggunakan aplikasi peta aset digital ULP Batu.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🏠 5. Pelayanan Penyambungan Baru</div>
+              <ul class="clean-list">
+                <li>Mendampingi pemasangan Alat Pembatas dan Pengukur (APP), kWh meter, dan kabel SR pada pelanggan baru.</li>
+                <li>Verifikasi kesiapan instalasi dan pengujian tegangan sebelum penyalaan listrik pelanggan.</li>
+              </ul>
+            </div>
+
+            <div class="card card-dark">
+              <div class="card-title">📱 6. Pelayanan Digital PLN Mobile</div>
+              <ul class="clean-list">
+                <li>Membantu edukasi dan input layanan pelanggan: <strong>Pengaduan Gangguan</strong>, <strong>Ubah Daya/Migrasi</strong>, dan <strong>Balik Nama</strong>.</li>
+                <li>Mempercepat proses administrasi berbasis digital tanpa antrean panjang di loket.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 12 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 13: HASIL CAPAIAN & KOMPETENSI ==================== -->
+      <section class="slide" data-slide="13">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">12</span>
+              <h2 class="slide-title">Hasil &amp; Capaian Pemeliharaan serta Kompetensi PKL</h2>
+            </div>
+            <span class="header-tag">Output Teknis &amp; Pengembangan Diri</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">✅ Hasil &amp; Capaian Pemeliharaan PHBTR</div>
+              <ul class="clean-list">
+                <li><strong>1. Kondisi Box Panel Bersih &amp; Terawat:</strong> Selungkup dalam dan luar PHBTR terbebas dari tumpukan debu, sarang serangga, serta kotoran yang menghambat inspeksi visual.</li>
+                <li><strong>2. Kontak Komponen Optimal:</strong> Pisau NH Fuse, <em>fuse base</em>, isolator, dan jalur kabel <em>line</em> bersih serta terlindungi <em>contact grease</em> untuk mencegah panas berlebih.</li>
+                <li><strong>3. Terpasangnya Penghalang Binatang:</strong> Celah jalur kabel TR tertutup penghalang radial berjaring sehingga risiko hubung singkat akibat tikus/cicak berkurang signifikan.</li>
+                <li><strong>4. Keandalan Pasokan Terjaga:</strong> Parameter tegangan (220/380 V) dan arus fasa R-S-T-N terukur normal, mendukung kelancaran distribusi listrik masyarakat Kota Batu.</li>
+              </ul>
+            </div>
+
+            <div class="card card-dark">
+              <div class="card-title">🎓 Kompetensi yang Diperoleh Selama PKL</div>
+              <ul class="clean-list">
+                <li><strong>1. Pengetahuan Teknis (Knowledge):</strong> Memahami arsitektur jaringan distribusi 20 kV ke 380/220 V, fungsi 12 komponen PHBTR, alur SOP pembebasan tegangan (FCO), serta standar K3L ketenagalistrikan.</li>
+                <li><strong>2. Keterampilan Teknis (Hard Skills):</strong> Terampil melakukan pembersihan panel/komponen PHBTR, merakit penghalang binatang dari kabel TR, membantu pembacaan alat ukur tang ampere/megger, dan mendata inspeksi aset.</li>
+                <li><strong>3. Sikap Profesional (Soft Skills):</strong> Melatih kedisiplinan waktu (07.30–16.00 WIB), kepatuhan mutlak pada prosedur keselamatan, kerja sama tim lapangan, serta komunikasi santun saat melayani pelanggan.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 13 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 14: KENDALA TEKNIS & KENDALA PKL BESERTA SOLUSI ==================== -->
+      <section class="slide" data-slide="14">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">13</span>
+              <h2 class="slide-title">Kendala di Lapangan &amp; Solusi Penanganan</h2>
+            </div>
+            <span class="header-tag">Evaluasi Teknis PHBTR &amp; Pelaksanaan PKL</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- Bagian A: Kendala Teknis Pemeliharaan PHBTR -->
+            <div class="card">
+              <div class="card-title">🔧 A. Kendala Teknis Pemeliharaan PHBTR &amp; Solusi</div>
+              <ul class="clean-list">
+                <li><strong>1. Penumpukan Debu &amp; Oksidasi Kontak:</strong> Debu tebal menempel di sela komponen.<br><em>Solusi:</em> Pembersihan teliti memakai kuas, capi, dan pelumasan <em>grease</em> pada pisau NH Fuse.</li>
+                <li><strong>2. Celah Masuk Binatang pada Jalur Kabel:</strong> Celah bawah panel berisiko dimasuki tikus/cicak.<br><em>Solusi:</em> Merakit dan memasang penghalang binatang berjaring dari konduktor kabel TR bekas.</li>
+                <li><strong>3. Ruang Kerja &amp; Posisi Komponen Sempit:</strong> Area sekitar gardu tiang terbatas.<br><em>Solusi:</em> Menata peralatan secara ringkas sebelum kerja dan menggunakan alat berisolasi yang sesuai.</li>
+                <li><strong>4. Risiko Tinggi Tegangan Listrik:</strong> Pekerjaan berdekatan dengan jaringan aktif.<br><em>Solusi:</em> Wajib <em>briefing</em> K3, memakai APD lengkap, dan pelepasan FCO oleh petugas PLN berwenang.</li>
+              </ul>
+            </div>
+
+            <!-- Bagian B: Kendala Pelaksanaan Kegiatan PKL -->
+            <div class="card card-dark">
+              <div class="card-title">🎒 B. Kendala Pelaksanaan PKL &amp; Solusi</div>
+              <ul class="clean-list">
+                <li><strong>1. Medan Perbukitan &amp; Cuaca Kota Batu:</strong> Lokasi gardu tersebar di kontur menanjak serta perubahan cuaca cepat (kabut/hujan) yang menghambat jadwal lapangan.<br><em>Solusi:</em> Mengatur prioritas rute inspeksi/pemeliharaan sejak pagi hari dan menyiapkan perlengkapan safety cuaca.</li>
+                <li><strong>2. Adaptasi SOP &amp; Wewenang Kerja Industri:</strong> Perbedaan praktik bengkel sekolah dengan aturan ketat PLN terkait batasan pekerjaan bertegangan.<br><em>Solusi:</em> Aktif bertanya pada pembimbing lapangan (<em>Muh Nursyam</em>) dan fokus pada tugas pendukung aman sesuai SOP.</li>
+                <li><strong>3. Kendala Administrasi Layanan PLN Mobile:</strong> Sebagian pelanggan kesulitan memahami unggah dokumen/titik lokasi saat pengajuan.<br><em>Solusi:</em> Memberikan pendampingan langsung secara ramah dan bertahap hingga permohonan terverifikasi.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — Ken Arya Verisqo Lingga (SMKN 1 Singosari)</span>
+            <span>Slide 14 / 15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 15: KESIMPULAN, SARAN & PENUTUP TANYA JAWAB ==================== -->
+      <section class="slide" data-slide="15">
+        <div class="slide-content">
+          <div class="slide-header">
+            <div class="header-left">
+              <span class="slide-num-pill">14</span>
+              <h2 class="slide-title">Kesimpulan, Saran &amp; Sesi Tanya Jawab</h2>
+            </div>
+            <span class="header-tag">Penutup Presentasi</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;flex:1;">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card" style="flex:1;">
+                <div class="card-title">📌 Kesimpulan Utama PKL</div>
+                <ul class="clean-list">
+                  <li><strong>Peran Vital Pemeliharaan PHBTR:</strong> Pembersihan panel, perawatan kontak NH Fuse, dan pemasangan penghalang binatang terbukti menjaga kebersihan serta keandalan penyaluran listrik tegangan rendah.</li>
+                  <li><strong>Sinergi K3 &amp; Pengalaman Nyata:</strong> Keterlibatan dalam HAR PHBTR, rabas pohon, Yandal, inspeksi penyulang, hingga layanan PLN Mobile membentuk kesiapan kerja dan disiplin K3 siswa TITL.</li>
+                </ul>
+              </div>
+
+              <div class="card" style="flex:1;">
+                <div class="card-title">💡 Saran Konstruktif</div>
+                <ul class="clean-list">
+                  <li><strong>Bagi Perusahaan (PLN ULP Batu):</strong> Mempertahankan jadwal pemeliharaan preventif PHBTR dan pemasangan penghalang binatang secara berkala di seluruh penyulang.</li>
+                  <li><strong>Bagi Sekolah &amp; Siswa:</strong> Meningkatkan simulasi praktik peralatan distribusi di sekolah serta menjaga kedisiplinan dan kepatuhan SOP K3 selama PKL.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Closing & Q&A Card -->
+            <div class="card card-dark" style="justify-content:space-between;text-align:center;padding:22px;">
+              <div>
+                <div style="display:inline-block;background:var(--accent-amber);color:#fff;padding:5px 14px;border-radius:20px;font-size:13.5px;font-weight:800;margin-bottom:10px;">TERIMA KASIH ATAS PERHATIANNYA</div>
+                <h3 style="font-size:30px;font-weight:900;color:#ffffff;margin-bottom:8px;">Sesi Tanya Jawab &amp; Diskusi</h3>
+                <p style="font-size:15.5px;color:#bde0ca;line-height:1.45;">Kami persilakan Bapak/Ibu Penguji dan Rekan-rekan untuk memberikan pertanyaan, masukan, maupun tanggapan.</p>
+              </div>
+
+              <div style="background:rgba(255,255,255,0.1);border:1.5px solid rgba(245,176,65,0.5);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-around;font-size:14.5px;">
+                <div>
+                  <span style="color:var(--accent-gold);font-weight:700;display:block;font-size:12px;">ALOKASI PRESENTASI</span>
+                  <strong>10 Menit</strong>
+                </div>
+                <div style="width:1px;background:rgba(255,255,255,0.2);"></div>
+                <div>
+                  <span style="color:var(--accent-gold);font-weight:700;display:block;font-size:12px;">ALOKASI TANYA JAWAB</span>
+                  <strong>5 Menit</strong>
+                </div>
+              </div>
+
+              <div style="font-size:13.5px;color:#dcebe2;border-top:1px solid rgba(255,255,255,0.15);padding-top:10px;">
+                <strong>Ken Arya Verisqo Lingga</strong> • Teknik Instalasi Tenaga Listrik — SMKN 1 Singosari<br>
+                <span style="color:var(--accent-gold);">Pembimbing Industri:</span> Muh Nursyam &nbsp;|&nbsp; <span style="color:var(--accent-gold);">Pembimbing Sekolah:</span> Deni Nir Lita Furi, S.Pd.
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span>Laporan PKL — PT PLN (Persero) UP3 Malang ULP Batu</span>
+            <span>Slide 15 / 15</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div id="bottom-bar">
+    <div class="nav-controls">
+      <button class="btn-tool" onclick="prevSlide()">◀ Prev</button>
+      <span class="slide-counter" id="slide-counter">1 / 15</span>
+      <button class="btn-tool" onclick="nextSlide()">Next ▶</button>
+    </div>
+
+    <div class="dots-container" id="dots-container"></div>
+
+    <div style="font-size:12.5px;color:#a9c7b5;">
+      Gunakan tombol <strong>← / →</strong> atau <strong>F</strong> untuk Layar Penuh
+    </div>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+
+  const counterEl = document.getElementById('slide-counter');
+  const dotsContainer = document.getElementById('dots-container');
+  const scaler = document.getElementById('slide-scaler');
+
+  // Build pagination dots
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.title = `Slide ${i + 1}`;
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function updateUI() {
+    slides.forEach((s, idx) => {
+      s.classList.toggle('active', idx === currentSlide);
+    });
+    const dots = dotsContainer.querySelectorAll('.dot');
+    dots.forEach((d, idx) => {
+      d.classList.toggle('active', idx === currentSlide);
+    });
+    counterEl.textContent = `${currentSlide + 1} / ${totalSlides}`;
+  }
+
+  function goToSlide(index) {
+    if (index < 0) index = 0;
+    if (index >= totalSlides) index = totalSlides - 1;
+    currentSlide = index;
+    updateUI();
+  }
+
+  function nextSlide() {
+    if (currentSlide < totalSlides - 1) {
+      currentSlide++;
+      updateUI();
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) {
+      currentSlide--;
+      updateUI();
+    }
+  }
+
+  // Scale 1280x720 slide to fit viewport while preserving exact 16:9 aspect ratio
+  function scaleStage() {
+    const isFs = !!document.fullscreenElement || document.body.classList.contains('is-fullscreen');
+    const availW = window.innerWidth - (isFs ? 0 : 32);
+    const availH = window.innerHeight - (isFs ? 0 : 116);
+    const scale = Math.min(availW / 1280, availH / 720);
+    scaler.style.transform = `scale(${scale})`;
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {
+        document.body.classList.toggle('is-fullscreen');
+        scaleStage();
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement);
+    scaleStage();
+  });
+
+  window.addEventListener('resize', scaleStage);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      prevSlide();
+    } else if (e.key === 'Home') {
+      goToSlide(0);
+    } else if (e.key === 'End') {
+      goToSlide(totalSlides - 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    }
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 45) {
+      if (diff < 0) nextSlide();
+      else prevSlide();
+    }
+  }, { passive: true });
+
+  scaleStage();
+  updateUI();
+</script>
+</body>
+</html>
